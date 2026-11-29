@@ -1,6 +1,6 @@
 # Healthy Heart Life Flow — Vercel registration
 
-This project sends website registration-interest submissions to **jjone012@odu.edu**.
+This project sends website registration-interest submissions to ****.
 
 ## Files
 - `index.html` — public website and registration form
