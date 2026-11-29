@@ -17,7 +17,7 @@ This project sends website registration-interest submissions to ****.
    - `RESEND_API_KEY` — your Resend API key; set its type to **Secret** and apply it to Production (and Preview only if needed).
    - `RESEND_FROM_EMAIL` — a sender address on the domain you verified, e.g. `Website <registrations@your-verified-domain.com>`.
 5. Redeploy after adding or changing environment variables.
-6. Submit a test registration and confirm it arrives at `jjone012@odu.edu`.
+6. Submit a test registration and confirm it arrives at ``.
 
 ## Security notes
 - Never put `RESEND_API_KEY` in `index.html`, client-side JavaScript, Git, or a public `.env` file.
