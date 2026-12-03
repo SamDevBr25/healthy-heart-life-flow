@@ -1,33 +1,25 @@
-# Healthy Heart Life Flow — Vercel registration
+# Healthy Heart Life Flow
 
-This project sends website registration-interest submissions to ****.
+This static site has a registration interest form that emails each submission to the program organizer. Each email includes the registrant's name, email address, and optional note.
 
 ## Files
+
 - `index.html` — public website and registration form
-- `api/register.js` — Vercel serverless endpoint; sends plain-text email through Resend
+- `api/register.js` — Vercel serverless endpoint that delivers form submissions through Resend
 
-## Required setup (no credentials in website code)
+## Vercel setup
 
-1. Create a Resend account at https://resend.com/.
-2. Add and verify a domain you control in Resend. Follow the DNS instructions Resend provides.
-   - The sender address must belong to a domain verified in your Resend account.
-   - Do not use the visitor's email as the sender. The visitor's email is set as `Reply-To`.
-3. Deploy this folder to Vercel.
-4. In Vercel, open **Project → Settings → Environment Variables** and add:
-   - `RESEND_API_KEY` — your Resend API key; set its type to **Secret** and apply it to Production (and Preview only if needed).
-   - `RESEND_FROM_EMAIL` — a sender address on the domain you verified, e.g. `Website <registrations@your-verified-domain.com>`.
-5. Redeploy after adding or changing environment variables.
-6. Submit a test registration and confirm it arrives at ``.
+1. In Resend, verify a sender domain you control.
+2. In Vercel, open **Project → Settings → Environment Variables** and add:
+   - `RESEND_API_KEY` — the Resend API key, set as a secret for Production.
+   - `RESEND_FROM_EMAIL` — a sender address on the domain verified in Resend, such as `Website <registrations@your-verified-domain.com>`.
+3. Redeploy after adding or changing environment variables.
+4. Submit a test registration and confirm it arrives at the program organizer's configured address. The recipient is fixed in `api/register.js`.
 
-## Security notes
-- Never put `RESEND_API_KEY` in `index.html`, client-side JavaScript, Git, or a public `.env` file.
-- Vercel environment variables are the appropriate place for the server-side secret. Restrict project access to trusted administrators.
-- The API validates input, limits field sizes, checks same-origin browser requests, uses a honeypot, and does not log submitted personal information.
-- The form sends only name, email, and optional message. It does not collect medical information.
-- This function does not persist submissions in a database.
-- A honeypot is basic bot deterrence, not comprehensive rate limiting. Before a public launch, enable Vercel Firewall rate limiting (or another server-side rate limiter) on `/api/register` and monitor email usage.
-- The recipient is fixed server-side to `jjone012@odu.edu`; visitors cannot choose another destination.
-- Email delivery depends on Resend account status, sender-domain verification, and the recipient mail system. Test before announcing registration.
+## Registration and privacy
 
-## Deploy
-Import this folder into a Vercel project as a static site. Vercel automatically deploys the `api/register.js` file as a Function.
+- The API validates the name and email, limits field lengths and request size, checks same-origin browser requests, uses a honeypot, and does not log submitted personal information.
+- Only name, email, and the optional note are sent. The site asks visitors not to include medical, financial, or other sensitive details.
+- Submissions are delivered by email and are not stored in a database by this project.
+- The honeypot is basic bot deterrence, not comprehensive rate limiting. Enable Vercel Firewall rate limiting for `/api/register` and monitor email usage before promoting the form widely.
+- Email delivery depends on the Resend account, verified sender domain, environment variables, and recipient mail system.
