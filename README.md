@@ -11,10 +11,11 @@ This static site has a registration interest form that emails each submission to
 
 1. In Resend, verify a sender domain you control.
 2. In Vercel, open **Project → Settings → Environment Variables** and add:
+   - `EMAIL` — recipient address for registrations (already present in this project's Vercel settings).
    - `RESEND_API_KEY` — the Resend API key, set as a secret for Production.
    - `RESEND_FROM_EMAIL` — a sender address on the domain verified in Resend, such as `Website <registrations@your-verified-domain.com>`.
 3. Redeploy after adding or changing environment variables.
-4. Submit a test registration and confirm it arrives at the program organizer's configured address. The recipient is fixed in `api/register.js`.
+4. Submit a test registration and confirm it arrives at the address stored in `EMAIL`.
 
 ## Registration and privacy
 

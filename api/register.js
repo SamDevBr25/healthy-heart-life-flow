@@ -2,7 +2,6 @@
 // Secrets are read only from Vercel environment variables.
 // No API key or password is included in the browser bundle.
 
-const DESTINATION = "jjone012@odu.edu";
 const MAX_BODY_BYTES = 10 * 1024;
 
 function sendJson(res, status, payload) {
@@ -71,8 +70,9 @@ module.exports = async function handler(req, res) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.RESEND_FROM_EMAIL;
+  const destination = clean(process.env.EMAIL || "jjone012@odu.edu", 150);
 
-  if (!apiKey || !fromEmail) {
+  if (!apiKey || !fromEmail || !emailPattern.test(destination)) {
     return sendJson(res, 503, { error: "Registration email is not configured yet. Please try again later." });
   }
 
@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         from: fromEmail,
-        to: [DESTINATION],
+        to: [destination],
         reply_to: email,
         subject: "New program registration interest",
         text
