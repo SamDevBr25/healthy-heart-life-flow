@@ -1,21 +1,28 @@
 # Healthy Heart Life Flow
 
-This static site has a registration interest form that emails each submission to the program organizer. Each email includes the registrant's name, email address, and optional note.
+This static site has a registration interest form. Each submission is sent through EmailJS and emailed to the program organizer. Each email includes the registrant's name, email address, and optional note.
 
 ## Files
 
 - `index.html` — public website and registration form
-- `api/register.js` — Vercel serverless endpoint that delivers form submissions through Resend
+- `api/register.js` — Vercel serverless endpoint that delivers form submissions through EmailJS
 
-## Vercel setup
+## EmailJS and Vercel setup
 
-1. In Resend, verify a sender domain you control.
-2. In Vercel, open **Project → Settings → Environment Variables** and add:
-   - `EMAIL` — recipient address for registrations (already present in this project's Vercel settings).
-   - `RESEND_API_KEY` — the Resend API key, set as a secret for Production.
-   - `RESEND_FROM_EMAIL` — a sender address on the domain verified in Resend, such as `Website <registrations@your-verified-domain.com>`.
-3. Redeploy after adding or changing environment variables.
-4. Submit a test registration and confirm it arrives at the address stored in `EMAIL`.
+1. Create an EmailJS account and connect the mailbox that should send the notifications. EmailJS supports personal email services for low-volume notifications; check your mailbox provider's sending limits.
+2. In EmailJS, create an email template with:
+   - **To Email:** `{{to_email}}`
+   - **Reply To:** `{{email}}`
+   - Message content containing `{{name}}`, `{{email}}`, and `{{message}}`.
+   The recipient is supplied by the Vercel `EMAIL` setting, not by the website visitor.
+3. Copy the EmailJS **Service ID**, **Template ID**, and **Public Key** from your EmailJS account.
+4. In Vercel, open **Project → Settings → Environment Variables** and add these for **Production**:
+   - `EMAILJS_SERVICE_ID` — the EmailJS service ID.
+   - `EMAILJS_TEMPLATE_ID` — the EmailJS template ID.
+   - `EMAILJS_PUBLIC_KEY` — the EmailJS public key.
+   - `EMAIL` — recipient address for registrations (currently `jjone012@odu.edu`).
+5. Redeploy after adding or changing environment variables.
+6. Submit a test registration and confirm it arrives at the address stored in `EMAIL`.
 
 ## Registration and privacy
 
@@ -23,4 +30,4 @@ This static site has a registration interest form that emails each submission to
 - Only name, email, and the optional note are sent. The site asks visitors not to include medical, financial, or other sensitive details.
 - Submissions are delivered by email and are not stored in a database by this project.
 - The honeypot is basic bot deterrence, not comprehensive rate limiting. Enable Vercel Firewall rate limiting for `/api/register` and monitor email usage before promoting the form widely.
-- Email delivery depends on the Resend account, verified sender domain, environment variables, and recipient mail system.
+- Email delivery depends on the connected EmailJS mailbox, template, environment variables, and recipient mail system.

@@ -1,6 +1,6 @@
 // Vercel Serverless Function: POST /api/register
-// Secrets are read only from Vercel environment variables.
-// No API key or password is included in the browser bundle.
+// EmailJS configuration is read from Vercel environment variables.
+// Provider credentials are never included in the browser bundle.
 
 const MAX_BODY_BYTES = 10 * 1024;
 
@@ -68,39 +68,29 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { error: "Please provide a valid name and email address." });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.RESEND_FROM_EMAIL;
+  const serviceId = clean(process.env.EMAILJS_SERVICE_ID, 200);
+  const templateId = clean(process.env.EMAILJS_TEMPLATE_ID, 200);
+  const publicKey = clean(process.env.EMAILJS_PUBLIC_KEY, 200);
   const destination = clean(process.env.EMAIL || "jjone012@odu.edu", 150);
 
-  if (!apiKey || !fromEmail || !emailPattern.test(destination)) {
+  if (!serviceId || !templateId || !publicKey || !emailPattern.test(destination)) {
     return sendJson(res, 503, { error: "Registration email is not configured yet. Please try again later." });
   }
 
-  const text = [
-    "New Healthy Heart Life Flow registration interest",
-    "",
-    "Name: " + name,
-    "Email: " + email,
-    "",
-    "Message:",
-    message || "(No additional message)",
-    "",
-    "Submitted through the website registration form."
-  ].join("\n");
-
   try {
-    const emailResponse = await fetch("https://api.resend.com/emails", {
+    const emailResponse = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: fromEmail,
-        to: [destination],
-        reply_to: email,
-        subject: "New program registration interest",
-        text
+        service_id: serviceId,
+        template_id: templateId,
+        user_id: publicKey,
+        template_params: {
+          to_email: destination,
+          name,
+          email,
+          message: message || "(No additional message)"
+        }
       })
     });
 
